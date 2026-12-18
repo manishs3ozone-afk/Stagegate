@@ -1,0 +1,20 @@
+{
+  "name": "ozone-npd",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ozone Corp NPD stage-gate tracker: product design and development from technical sheet to dispatch.",
+  "scripts": {
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "dev": "node tools/serve.mjs --local",
+    "serve": "node tools/serve.mjs",
+    "test": "supabase db reset && node tests/e2e.mjs",
+    "test:only": "node tests/e2e.mjs",
+    "qc:build": "bash tools/build_qc.sh"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "supabase": "^3.7.0"
+  }
+}

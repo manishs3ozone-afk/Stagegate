@@ -1,0 +1,7 @@
+node_modules/
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env
+tests/*.png
+.env
+.DS_Store
