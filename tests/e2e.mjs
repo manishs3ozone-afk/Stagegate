@@ -103,18 +103,18 @@ const dlg = async (page, fields, btn = 'dialog .pri') => {
 try {
   console.log('Ozone NPD end-to-end test');
   await fetch(`${MAIL}/api/v1/messages`, { method: 'DELETE' });
-  // 1. Only company email can register
+  // 1. Any email can register, but sees nothing until approved
+  const OUT = `vendor.${run}@gmail.com`;
   const outsider = await newUser();
+  await signUp(outsider, OUT, 'Sanju', 'Vendor');
+  await outsider.waitForSelector('text=Check your mailbox');
+  await openLink(outsider, await mailLink(OUT, 'signup'));
   await outsider.goto(APP);
-  await outsider.click('[data-auth=signup]');
-  await outsider.fill('[name=email]', `someone.${run}@gmail.com`);
-  await outsider.fill('[name=pw]', PW); await outsider.fill('[name=pw2]', PW);
-  await outsider.selectOption('[name=pick]', 'Sanju');
-  await outsider.click('#auth .pri');
-  await until(async () => (await outsider.textContent('#toast')).includes('@ozone-india.com'), 'domain warning');
-  const direct = await fetch(`${API}/auth/v1/signup`, { method: 'POST', headers: { apikey: ANON, 'content-type': 'application/json' }, body: JSON.stringify({ email: `x.${run}@gmail.com`, password: PW }) });
-  assert.notEqual(direct.status, 200, 'server must refuse non-company email');
-  ok('non-Ozone email refused in the form and by the server');
+  await outsider.waitForSelector('text=Waiting for approval');
+  assert.deepEqual((await rest(await tokenOf(outsider), 'projects?select=id')).body, [], 'unapproved outsider sees no projects');
+  const bad = await fetch(`${API}/auth/v1/signup`, { method: 'POST', headers: { apikey: ANON, 'content-type': 'application/json' }, body: JSON.stringify({ email: 'not-an-email', password: PW }) });
+  assert.notEqual(bad.status, 200, 'invalid address refused');
+  ok('outside email registers and confirms, but waits for approval and sees no data');
 
   // 2. Admin signs up, confirms by mail, is admin straight away
   const man = await newUser();
@@ -145,10 +145,12 @@ try {
   await man.goto(APP + '#admin');
   await man.waitForSelector(`tr:has-text("${AJAY}")`, { timeout: 45000 });
   await man.waitForSelector(`tr:has-text("${AJAY}") >> text=Email confirmed`, { timeout: 45000 });
+  await man.waitForSelector(`tr:has-text("${OUT}") >> text=Outside Ozone`, { timeout: 45000 });
+  assert.equal(await man.locator(`tr:has-text("${AJAY}") >> text=Outside Ozone`).count(), 0);
   await man.click(`tr:has-text("${AJAY}") [data-ad=approve]`);
   await dlg(man, { name: 'Ajay' });
   await ajay.waitForSelector('#newp:not([hidden])', { timeout: 30000 });
-  ok('Manish approves Ajay; Ajay gets in without reloading');
+  ok('Manish sees the outside request flagged, approves Ajay; Ajay gets in without reloading');
 
   // 5. Ashish (PPC) registers and is approved
   const ash = await newUser();

@@ -16,7 +16,8 @@ const TEAM0=[
  {n:'Import team',r:'Import: electronic kits & manual locks',t:'x'}];
 const HEAD='Manish Sharma',QC='Ajay',ADMIN_EMAIL='Manish.s3@ozone-india.com',DOMAIN='ozone-india.com';
 let TEAM=TEAM0.slice();
-const okMail=e=>new RegExp('^[^@\\s]+@'+DOMAIN.replace('.','\\.')+'$','i').test(e||'');
+const okMail=e=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e||'');
+const isCompany=e=>new RegExp('@'+DOMAIN.replace('.','\\.')+'$','i').test(e||'');
 const ST=[
  {id:'tech',g:'Spec',n:'Technical specification sheet',o:'Ganesh',c:HEAD,gate:'Spec approval',d:2},
  {id:'design',g:'Design',n:'Design: 3D model, DXF flat pattern, bending & fabrication drawings, BOM',o:'LEAD',c:HEAD,gate:'Design review',d:null},
@@ -535,14 +536,14 @@ function vGate(){
  if(gate==='setup')return '<div class="panel gatep"><h1>Not connected yet</h1><p>Open <b>config.js</b> and fill in your Supabase project URL and anon key. The steps are in <b>docs/SETUP.md</b>.</p></div>';
  if(gate==='loading')return '<div class="empty">Checking your sign-in…</div>';
  if(gate==='auth'){
-  const em='<label>Ozone email<input name="email" type="email" autocomplete="username" required placeholder="name@'+DOMAIN+'"></label>';
+  const em='<label>Email<input name="email" type="email" autocomplete="username" required placeholder="name@example.com"></label>';
   if(authMode==='recovery')return '<div class="panel gatep"><h1>Set a new password</h1>'+msg+'<form id="auth" data-mode="recovery" class="q" novalidate><label>New password<input name="pw" type="password" autocomplete="new-password" minlength="8" required></label><label>Repeat new password<input name="pw2" type="password" autocomplete="new-password" required></label><div class="acts"><button class="pri">Save password</button></div></form></div>';
   if(authMode==='sent')return '<div class="panel gatep"><h1>Check your mailbox</h1>'+msg+'<div class="acts"><button data-auth="signin" class="pri">Back to sign in</button>'+(authSent?'<button data-auth="resend">Send the confirmation mail again</button>':'')+'</div></div>';
-  if(authMode==='signup')return '<div class="panel gatep"><h1>Create your Ozone NPD login</h1>'+msg+'<p class="note">Only @'+DOMAIN+' emails are accepted. We send a confirmation link to your mailbox; after you confirm it, Manish Sharma approves your access.</p>'
+  if(authMode==='signup')return '<div class="panel gatep"><h1>Create your Ozone NPD login</h1>'+msg+'<p class="note">Use your work email if you have one. We send a confirmation link to your mailbox; after you confirm it, Manish Sharma approves your access.</p>'
    +'<form id="auth" data-mode="signup" class="q" style="margin-top:12px" novalidate>'+em+'<label>Password (at least 8 characters)<input name="pw" type="password" autocomplete="new-password" minlength="8" required></label><label>Repeat password<input name="pw2" type="password" autocomplete="new-password" required></label>'+personFields()
    +'<div class="acts"><button class="pri">Create login</button><button type="button" data-auth="signin">I already have a login</button></div></form></div>';
   if(authMode==='forgot')return '<div class="panel gatep"><h1>Reset your password</h1>'+msg+'<form id="auth" data-mode="forgot" class="q" novalidate>'+em+'<div class="acts"><button class="pri">Send reset link</button><button type="button" data-auth="signin">Back to sign in</button></div></form></div>';
-  return '<div class="panel gatep"><h1>Sign in</h1>'+msg+'<p class="note">Ozone Corp staff only.</p><form id="auth" data-mode="signin" class="q" novalidate>'+em+'<label>Password<input name="pw" type="password" autocomplete="current-password" required></label>'
+  return '<div class="panel gatep"><h1>Sign in</h1>'+msg+'<p class="note">For Ozone Corp staff and approved partners.</p><form id="auth" data-mode="signin" class="q" novalidate>'+em+'<label>Password<input name="pw" type="password" autocomplete="current-password" required></label>'
    +'<div class="acts"><button class="pri">Sign in</button><button type="button" data-auth="signup">Create a login</button><button type="button" class="lnk" data-auth="forgot">Forgot password?</button></div></form></div>'}
  if(gate==='disabled')return '<div class="panel gatep"><h1>Your access is switched off</h1><p>Please contact Manish Sharma, '+esc(ADMIN_EMAIL)+'.</p></div>';
  if(gate==='pending')return '<div class="panel gatep"><h1>Waiting for approval</h1><p>Your request as <b>'+esc(PROF.name||'—')+'</b> ('+esc(PROF.email)+') was sent on '+fdt(Date.parse(PROF.requested_at))+'. Manish Sharma has been notified. This page opens by itself once he approves.</p></div>';
@@ -559,12 +560,12 @@ main.addEventListener('submit',async e=>{if(e.target.id!=='auth')return;e.preven
  const done=(m,mode2)=>{authMsg=m;if(mode2)authMode=mode2;render()};
  try{btn.disabled=true;
   if(mode==='signin'){if(!em||!val('pw'))return toast('Enter your email and password.');await API.signIn(em,val('pw'));authMsg='';return}
-  if(mode==='signup'){if(!okMail(em))return toast('Use your @'+DOMAIN+' email.');if(val('pw').length<8)return toast('Use at least 8 characters for the password.');if(val('pw')!==val('pw2'))return toast('The two passwords are different.');
+  if(mode==='signup'){if(!okMail(em))return toast('Enter a valid email address.');if(val('pw').length<8)return toast('Use at least 8 characters for the password.');if(val('pw')!==val('pw2'))return toast('The two passwords are different.');
    const ps=person();if(!ps.name)return toast('Choose or type your name.');
    const r=await API.signUp(em,val('pw'),ps);authSent=em;
    if(r.session)return; // email confirmation switched off in Supabase: signed in already
    return done('We sent a confirmation link to '+em+'. Open it to confirm your email, then sign in. Manish Sharma then approves your access.','sent')}
-  if(mode==='forgot'){if(!okMail(em))return toast('Use your @'+DOMAIN+' email.');await API.resetPassword(em);authSent='';return done('If '+em+' has a login, a reset link is on its way. Open it on this device to set a new password.','sent')}
+  if(mode==='forgot'){if(!okMail(em))return toast('Enter a valid email address.');await API.resetPassword(em);authSent='';return done('If '+em+' has a login, a reset link is on its way. Open it on this device to set a new password.','sent')}
   if(mode==='recovery'){if(val('pw').length<8)return toast('Use at least 8 characters.');if(val('pw')!==val('pw2'))return toast('The two passwords are different.');await API.setPassword(val('pw'));authMode='signin';authMsg='';toast('Password saved.');history.replaceState(null,'',location.pathname+'#pipeline');return onSession(await API.session())}
   if(mode==='request'||mode==='reapply'){const ps=person();if(!ps.name)return toast('Choose or type your name.');
    if(mode==='request')await API.requestAccess(ps.name,ps.dept,ps.mobile);else await API.updateProfile(uid,{...ps,status:'pending'});
@@ -572,24 +573,24 @@ main.addEventListener('submit',async e=>{if(e.target.id!=='auth')return;e.preven
  }catch(err){const m=err?.message||String(err);
   if(/not confirmed/i.test(m)){authSent=em;return done('Your email is not confirmed yet. Open the link we sent to '+em+', or send it again.','sent')}
   if(/invalid login/i.test(m))return done('Wrong email or password.');
-  if(/only @/i.test(m)||/database error saving new user/i.test(m))return done('Only @'+DOMAIN+' email addresses can register.');
+  if(/only @/i.test(m)||/valid email/i.test(m)||/database error saving new user/i.test(m))return done('This email address can’t be registered. Check it, or ask Manish Sharma.');
   done(m)}
  finally{if(btn&&btn.isConnected)btn.disabled=false}});
 
 function vAdmin(){const all=[...PROFS.values()],pendR=all.filter(r=>r.status==='pending').sort((a,b)=>b.requested_at.localeCompare(a.requested_at)),rej=all.filter(r=>r.status==='rejected'),accs=all.filter(a=>a.status==='active'||a.status==='disabled').sort((a,b)=>(a.name||'').localeCompare(b.name||''));
- const ch=r=>r.confirmed_at?'<span class="chip dark">Email confirmed</span>':'<span class="chip red">Not confirmed yet</span>';
+ const ch=r=>(r.confirmed_at?'<span class="chip dark">Email confirmed</span>':'<span class="chip red">Not confirmed yet</span>')+(isCompany(r.email)?'':' <span class="chip">Outside Ozone</span>');
  const btn=(a,id,l,c)=>'<button class="sm'+(c?' '+c:'')+'" data-ad="'+a+'" data-id="'+esc(id)+'">'+l+'</button>';
  const ts=v=>v?fdt(Date.parse(v)):'—';
  let h='<div class="ph"><h1 style="margin-bottom:14px">Admin panel</h1><div class="acts"><button id="backup">Download full backup (JSON)</button></div></div>';
  h+='<div class="panel"><div class="ph"><h2>Access requests</h2><span class="chip dark">'+pendR.length+'</span></div>'+(pendR.length?'<div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Ozone email</th><th>Email check</th><th>Department</th><th>Mobile</th><th>Requested</th><th>Action</th></tr></thead><tbody>'+pendR.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.email)+'</td><td>'+ch(r)+'</td><td>'+esc(r.dept)+'</td><td>'+esc(r.mobile)+'</td><td>'+ts(r.requested_at)+'</td><td><div class="acts">'+btn('approve',r.id,'Approve','pri')+btn('reject',r.id,'Reject','bad')+'</div></td></tr>').join('')+'</tbody></table></div>':'<p class="note">No requests waiting.</p>')+'</div>';
  h+='<div class="panel"><div class="ph"><h2>Users</h2><span class="chip">'+accs.length+'</span></div>'+(accs.length?'<div class="scroll"><table class="stack"><thead><tr><th>Name in app</th><th>Ozone email</th><th>Department</th><th>Approved</th><th>Status</th><th>Action</th></tr></thead><tbody>'+accs.map(a=>'<tr><td>'+esc(a.name)+(a.id===uid?' (you)':'')+(a.role==='admin'?' <span class="chip dark">Admin</span>':'')+'</td><td>'+esc(a.email)+'</td><td>'+esc(a.dept)+'</td><td>'+ts(a.approved_at)+'</td><td>'+(a.status==='disabled'?'<span class="chip red">Disabled</span>':'<span class="chip dark">Active</span>')+'</td><td>'+(a.id===uid?'':'<div class="acts">'+btn('edit',a.id,'Edit')+btn('toggle',a.id,a.status==='disabled'?'Enable':'Disable')+btn('remove',a.id,'Remove','bad')+'</div>')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No approved users yet.</p>')+'</div>';
  if(rej.length)h+='<div class="panel"><h2 style="margin-bottom:8px">Rejected requests</h2><div class="q">'+rej.map(r=>'<div class="qi"><div><b>'+esc(r.name)+'</b> · '+esc(r.email)+'<div class="m">'+esc(r.reason||'No reason given')+' · '+ts(r.requested_at)+'</div></div>'+btn('clear',r.id,'Delete')+'</div>').join('')+'</div></div>';
- h+='<div class="panel"><h2>How a person gets a login</h2><ol style="padding-left:20px"><li>Send them the app link.</li><li>They choose <b>Create a login</b> and register with their @'+DOMAIN+' email and a password. Other addresses are refused.</li><li>They get a confirmation mail and click the link in it.</li><li>Their request appears above and in your notifications. Approve it and choose their name in the app: the name decides which stages are theirs.</li><li>Until you approve, they see nothing of the projects. Disable or remove a login here at any time.</li></ol></div>';
+ h+='<div class="panel"><h2>How a person gets a login</h2><ol style="padding-left:20px"><li>Send them the app link.</li><li>They choose <b>Create a login</b> and register with their email and a password. Any address works: Ozone staff, vendors or consultants.</li><li>They get a confirmation mail and click the link in it.</li><li>Their request appears above and in your notifications. Approve it and choose their name in the app: the name decides which stages are theirs.</li><li>Until you approve, they see nothing of the projects. Disable or remove a login here at any time.</li></ol></div>';
  return h}
 async function adminAct(a,id){if(!head())return;const r=PROFS.get(id);if(!r)return;
  const names=()=>[...new Set([...TEAM0.map(t=>t.n).filter(n=>n!==HEAD),r.name].filter(Boolean))];
  try{
- if(a==='approve'){const o=await ask('Approve '+(r.name||r.email),[{k:'name',l:'Name in the app (decides which stages are theirs)',v:r.name,opts:names()},{k:'dept',l:'Department / role',v:r.dept}],'Approve',r.email+(r.confirmed_at?': email confirmed.':': email NOT confirmed yet.'));if(!o)return;
+ if(a==='approve'){const o=await ask('Approve '+(r.name||r.email),[{k:'name',l:'Name in the app (decides which stages are theirs)',v:r.name,opts:names()},{k:'dept',l:'Department / role',v:r.dept}],'Approve',r.email+(r.confirmed_at?': email confirmed.':': email NOT confirmed yet.')+(isCompany(r.email)?'':' This is not an Ozone address: approve only if you know who it is.'));if(!o)return;
   const dup=[...PROFS.values()].find(x=>x.id!==id&&x.name===o.name&&x.status==='active');
   if(dup&&!(await ask(o.name+' already has a login',[],'Approve anyway','Another login ('+(dup.email||'')+') already uses this name. Both would act as '+o.name+'.')))return;
   await API.updateProfile(id,{name:o.name,dept:o.dept,status:'active',reason:'',approved_at:new Date().toISOString(),approved_by:me});note({},null,o.name+' ('+r.email+') now has access',o.name);return toast('Approved.')}

@@ -26,8 +26,8 @@ It runs as a plain website (no build step) on top of [Supabase](https://supabase
   - An in-app bell and live updates on every screen.
   - Optional desktop alerts.
 - **Logins:**
-  - Only @ozone-india.com emails can register, and the server enforces this.
-  - Email is confirmed by a link, then the NPD head approves each person.
+  - Anyone can register with any email address (staff, vendors, consultants).
+  - Email is confirmed by a link, then the NPD head approves each person. Until then they see nothing. Non-Ozone addresses are flagged in the Admin panel.
   - The admin panel handles approvals, roles and full JSON backups.
 - **Rules enforced by the database, not just the screen:**
   - Stage times and the ageing clock.

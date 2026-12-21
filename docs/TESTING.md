@@ -4,7 +4,7 @@
 
 `npm test` starts from an empty local database. It drives real browsers against a local Supabase, including real confirmation and reset emails, and checks:
 
-1. Non-Ozone email is refused, in the form and by the server.
+1. An outside email can register and confirm, but waits for approval and sees no data.
 2. The NPD head confirms his email and is admin at once.
 3. A new user confirms by email, waits for approval and sees no project data.
 4. The NPD head approves them; they get in without reloading.

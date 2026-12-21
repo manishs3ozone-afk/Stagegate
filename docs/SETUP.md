@@ -34,7 +34,7 @@ npx supabase link --project-ref YOUR-PROJECT-REF
 npx supabase db push
 ```
 
-The admin email and the allowed email domain live in the `app_settings` table. The defaults are `manish.s3@ozone-india.com` and `ozone-india.com`. To change them, edit that row in **Table Editor › app_settings** before anyone signs up.
+The admin email lives in the `app_settings` table (default `manish.s3@ozone-india.com`); change it in **Table Editor › app_settings** before anyone signs up. Registration is open to any email address and every person needs the NPD head's approval. To allow only one company domain, set `email_domain` in the same row, e.g. `ozone-india.com`.
 
 ## 3. Login and email settings
 
@@ -73,7 +73,7 @@ GitHub Pages on a private repository needs a paid GitHub plan. If you don't have
 1. Manish opens the site, chooses **Create a login** and registers with `manish.s3@ozone-india.com`.
 2. He confirms through the mailed link. He becomes admin at once.
 3. Send the link to the team. Each person:
-   - Registers with their own @ozone-india.com email.
+   - Registers with their own email (Ozone staff, vendors and consultants alike; non-Ozone addresses are flagged for you).
    - Chooses their name in the list.
    - Confirms their email.
 4. Manish approves each person in **Admin panel**. The name chosen there decides which stages belong to them.
