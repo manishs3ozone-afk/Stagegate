@@ -539,7 +539,7 @@ function vGate(){
   const em='<label>Email<input name="email" type="email" autocomplete="username" required placeholder="name@example.com"></label>';
   if(authMode==='recovery')return '<div class="panel gatep"><h1>Set a new password</h1>'+msg+'<form id="auth" data-mode="recovery" class="q" novalidate><label>New password<input name="pw" type="password" autocomplete="new-password" minlength="8" required></label><label>Repeat new password<input name="pw2" type="password" autocomplete="new-password" required></label><div class="acts"><button class="pri">Save password</button></div></form></div>';
   if(authMode==='sent')return '<div class="panel gatep"><h1>Check your mailbox</h1>'+msg+'<div class="acts"><button data-auth="signin" class="pri">Back to sign in</button>'+(authSent?'<button data-auth="resend">Send the confirmation mail again</button>':'')+'</div></div>';
-  if(authMode==='signup')return '<div class="panel gatep"><h1>Create your Ozone NPD login</h1>'+msg+'<p class="note">Use your work email if you have one. We send a confirmation link to your mailbox; after you confirm it, Manish Sharma approves your access.</p>'
+  if(authMode==='signup')return '<div class="panel gatep"><h1>Create your Ozone NPD login</h1>'+msg+'<p class="note">'+esc(HEAD)+': enter only your email and password; your name is filled in for you. Everyone else: use your work email if you have one. We send a confirmation link to your mailbox; after you confirm it, Manish Sharma approves your access.</p>'
    +'<form id="auth" data-mode="signup" class="q" style="margin-top:12px" novalidate>'+em+'<label>Password (at least 8 characters)<input name="pw" type="password" autocomplete="new-password" minlength="8" required></label><label>Repeat password<input name="pw2" type="password" autocomplete="new-password" required></label>'+personFields()
    +'<div class="acts"><button class="pri">Create login</button><button type="button" data-auth="signin">I already have a login</button></div></form></div>';
   if(authMode==='forgot')return '<div class="panel gatep"><h1>Reset your password</h1>'+msg+'<form id="auth" data-mode="forgot" class="q" novalidate>'+em+'<div class="acts"><button class="pri">Send reset link</button><button type="button" data-auth="signin">Back to sign in</button></div></form></div>';
@@ -561,7 +561,8 @@ main.addEventListener('submit',async e=>{if(e.target.id!=='auth')return;e.preven
  try{btn.disabled=true;
   if(mode==='signin'){if(!em||!val('pw'))return toast('Enter your email and password.');await API.signIn(em,val('pw'));authMsg='';return}
   if(mode==='signup'){if(!okMail(em))return toast('Enter a valid email address.');if(val('pw').length<8)return toast('Use at least 8 characters for the password.');if(val('pw')!==val('pw2'))return toast('The two passwords are different.');
-   const ps=person();if(!ps.name)return toast('Choose or type your name.');
+   const isHead=em.toLowerCase()===ADMIN_EMAIL.toLowerCase();
+   const ps=isHead?{name:HEAD,dept:'NPD Head',mobile:val('mobile')}:person();if(!ps.name)return toast('Choose or type your name.');
    const r=await API.signUp(em,val('pw'),ps);authSent=em;
    if(r.session)return; // email confirmation switched off in Supabase: signed in already
    return done('We sent a confirmation link to '+em+'. Open it to confirm your email, then sign in. Manish Sharma then approves your access.','sent')}

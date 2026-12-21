@@ -79,9 +79,11 @@ async function signUp(page, email, name, dept) {
   await page.fill('[name=email]', email);
   await page.fill('[name=pw]', PW);
   await page.fill('[name=pw2]', PW);
-  if (await page.locator(`[name=pick] option:text-is("${name}")`).count()) await page.selectOption('[name=pick]', name);
-  else { await page.selectOption('[name=pick]', '__new'); await page.fill('[name=fullname]', name); }
-  await page.fill('[name=dept]', dept);
+  if (name) {
+    if (await page.locator(`[name=pick] option:text-is("${name}")`).count()) await page.selectOption('[name=pick]', name);
+    else { await page.selectOption('[name=pick]', '__new'); await page.fill('[name=fullname]', name); }
+    await page.fill('[name=dept]', dept);
+  }
   await page.click('#auth .pri');
 }
 async function openLink(page, link) {
@@ -120,7 +122,7 @@ try {
   const man = await newUser();
   const exists = (await (await fetch(`${API}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: ANON, 'content-type': 'application/json' }, body: JSON.stringify({ email: ADMIN, password: PW }) })).json()).access_token;
   if (!exists) {
-    await signUp(man, ADMIN, 'Manish Sharma', 'NPD Head');
+    await signUp(man, ADMIN, null, null); // the head types only email and password
     await man.waitForSelector('text=Check your mailbox');
     await openLink(man, await mailLink(ADMIN, 'signup'));
     await man.goto(APP);
