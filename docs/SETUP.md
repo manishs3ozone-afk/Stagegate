@@ -56,7 +56,7 @@ In **Authentication**:
 The app is a static folder. Any static host works.
 
 **GitHub Pages (workflow included)**
-1. In the repository, open **Settings › Secrets and variables › Actions › Variables** and add two variables:
+1. Put the project URL and publishable key in `config.js` (or set repository variables `SUPABASE_URL` and `SUPABASE_ANON_KEY` under **Settings › Secrets and variables › Actions › Variables**):
    - `SUPABASE_URL`: from **Project Settings › API**, e.g. `https://abcd1234.supabase.co`.
    - `SUPABASE_ANON_KEY`: the anon / publishable key on the same page. It is public by design; the database rules protect the data.
 2. Open **Settings › Pages** and set Source to **GitHub Actions**.

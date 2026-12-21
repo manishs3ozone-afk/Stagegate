@@ -1,7 +1,7 @@
 # Publishes the app to GitHub Pages on every push to main.
-# Set two repository variables first (Settings › Secrets and variables › Actions › Variables):
-#   SUPABASE_URL       e.g. https://abcd1234.supabase.co
-#   SUPABASE_ANON_KEY  the project's anon / publishable key (public by design)
+# Uses config.js from the repository. To point a deployment at another Supabase project
+# without editing config.js, set repository variables SUPABASE_URL and SUPABASE_ANON_KEY
+# (Settings › Secrets and variables › Actions › Variables).
 name: Deploy
 on:
   push:
@@ -16,7 +16,6 @@ concurrency:
   cancel-in-progress: true
 jobs:
   deploy:
-    if: vars.SUPABASE_URL != ''
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -29,8 +28,8 @@ jobs:
           SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
         run: |
           mkdir site
-          cp -r index.html favicon.svg js vendor qc site/
-          node -e 'const fs=require("fs");fs.writeFileSync("site/config.js","window.OZONE_CONFIG="+JSON.stringify({supabaseUrl:process.env.SUPABASE_URL,supabaseAnonKey:process.env.SUPABASE_ANON_KEY})+";\n")'
+          cp -r index.html favicon.svg config.js js vendor qc site/
+          [ -z "$SUPABASE_URL" ] || node -e 'const fs=require("fs");fs.writeFileSync("site/config.js","window.OZONE_CONFIG="+JSON.stringify({supabaseUrl:process.env.SUPABASE_URL,supabaseAnonKey:process.env.SUPABASE_ANON_KEY})+";\n")'
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
